@@ -19,9 +19,10 @@ fn cli(home: &Path, args: &[&str]) -> Output {
 fn json(o: &Output) -> Value {
     assert!(
         o.status.success(),
-        "exit {:?}: {}",
+        "exit {:?}: {}{}",
         o.status.code(),
-        String::from_utf8_lossy(&o.stderr)
+        String::from_utf8_lossy(&o.stderr),
+        String::from_utf8_lossy(&o.stdout)
     );
     serde_json::from_slice(&o.stdout)
         .unwrap_or_else(|e| panic!("not JSON ({e}): {}", String::from_utf8_lossy(&o.stdout)))
@@ -675,7 +676,9 @@ fn move_folder_is_a_dry_run_unless_applied() {
     let t = tempfile::tempdir().unwrap();
     let old = t.path().join("drive-a");
     make_library(&old);
-    let old = std::fs::canonicalize(&old).unwrap();
+    // The library stores folders as `pathbytes::canonical` writes them (no
+    // `\\?\` prefix on Windows); `std::fs::canonicalize` would not match.
+    let old = jizzcraft_core::pathbytes::canonical(&old).unwrap();
     json(&cli(
         home.path(),
         &["--json", "scan", old.to_str().unwrap()],
@@ -714,7 +717,7 @@ fn move_folder_is_a_dry_run_unless_applied() {
         "{done}"
     );
     let items = json(&cli(home.path(), &["--json", "query"]));
-    let new_c = std::fs::canonicalize(&new).unwrap();
+    let new_c = jizzcraft_core::pathbytes::canonical(&new).unwrap();
     let all = items["items"].as_array().unwrap();
     assert_eq!(all.len(), 3);
     for m in all {
