@@ -57,7 +57,7 @@ impl JizzApp {
         let mut cmds: Vec<(&'static str, Value)> = Vec::new();
         egui::Window::new(tr("Possible duplicates"))
             .open(&mut open)
-            .id(egui::Id::new("duplicates-window"))
+            .id(egui::Id::unique("duplicates-window"))
             .default_width(520.0)
             .default_height(480.0)
             .collapsible(false)

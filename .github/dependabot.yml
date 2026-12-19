@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # egui, eframe and egui-wgpu are released together and must share one
+      # version (a mix gives two egui copies that do not type-check). The
+      # group goes first because a dependency joins the first group that
+      # matches it; it takes every update type, majors included.
+      egui:
+        patterns: ["egui", "egui-*", "egui_*", "eframe"]
       cargo-minor-patch:
         update-types: [minor, patch]
     open-pull-requests-limit: 5

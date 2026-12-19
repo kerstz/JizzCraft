@@ -337,7 +337,7 @@ impl JizzApp {
         let mut cancel = false;
         egui::Window::new(tr("Playlist file in clear"))
             .open(&mut open)
-            .id(egui::Id::new("vault-m3u-warning"))
+            .id(egui::Id::unique("vault-m3u-warning"))
             .collapsible(false)
             .resizable(false)
             .default_width(420.0)
@@ -384,7 +384,7 @@ impl JizzApp {
         let focus = std::mem::take(&mut d.focus);
         egui::Window::new(title)
             .open(&mut open)
-            .id(egui::Id::new("vault-dialog"))
+            .id(egui::Id::unique("vault-dialog"))
             .collapsible(false)
             .resizable(false)
             .default_width(460.0)
@@ -556,7 +556,7 @@ impl JizzApp {
         let mut cancel = false;
         egui::Window::new(tr("Export in clear"))
             .open(&mut open)
-            .id(egui::Id::new("vault-export-warning"))
+            .id(egui::Id::unique("vault-export-warning"))
             .collapsible(false)
             .resizable(false)
             .default_width(420.0)

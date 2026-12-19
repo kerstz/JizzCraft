@@ -97,7 +97,7 @@ pub(super) fn poll_and_show(app: &mut JizzApp, ctx: &egui::Context) {
     let more = app.send_cards.len() - 1;
     let mut answer = None;
     egui::Window::new(crate::i18n::tr(title))
-        .id(egui::Id::new("send-to-jizzcraft-card"))
+        .id(egui::Id::unique("send-to-jizzcraft-card"))
         .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
         .collapsible(false)
         .resizable(false)

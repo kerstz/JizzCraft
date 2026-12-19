@@ -110,7 +110,7 @@ impl JizzApp {
         let mut ui_state = std::mem::take(&mut self.interop);
         egui::Window::new(tr("Import from other apps"))
             .open(&mut open)
-            .id(egui::Id::new("interop-window"))
+            .id(egui::Id::unique("interop-window"))
             .default_width(460.0)
             .collapsible(false)
             .show(ctx, |ui| {

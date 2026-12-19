@@ -127,7 +127,7 @@ struct State {
 }
 
 fn id() -> egui::Id {
-    egui::Id::new("jizzcraft-onboarding")
+    egui::Id::unique("jizzcraft-onboarding")
 }
 
 fn load(ctx: &egui::Context) -> Option<State> {

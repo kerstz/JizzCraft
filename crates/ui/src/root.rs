@@ -1027,9 +1027,9 @@ pub struct Root {
     timer: IdleTimer,
     /// State of the previous pass, to purge text-edit history on a change.
     last_state: &'static str,
-    /// `--screenshot` of the lock screen: frames drawn, request sent.
+    /// `--screenshot` of the lock screen: frames drawn, request once sent.
     shot_frames: u32,
-    shot_sent: bool,
+    shot: Option<crate::app::ScreenshotRequest>,
 }
 
 impl Root {
@@ -1068,7 +1068,7 @@ impl Root {
             }),
             last_state: "",
             shot_frames: 0,
-            shot_sent: false,
+            shot: None,
         })
     }
 
@@ -1079,20 +1079,17 @@ impl Root {
             return;
         };
         ctx.request_repaint();
-        let shot = ctx.input(|i| {
-            i.events.iter().find_map(|e| match e {
-                egui::Event::Screenshot { image, .. } => Some(image.clone()),
-                _ => None,
-            })
-        });
+        let shot = self
+            .shot
+            .as_ref()
+            .and_then(crate::app::ScreenshotRequest::take);
         if let Some(img) = shot {
             crate::app::write_screenshot(&img, &path);
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-        } else if !self.shot_sent {
+        } else if self.shot.is_none() {
             self.shot_frames += 1;
             if self.shot_frames > 12 {
-                self.shot_sent = true;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
+                self.shot = Some(crate::app::ScreenshotRequest::send(ctx));
             }
         }
     }
@@ -1200,7 +1197,7 @@ impl Root {
     /// Hide the app for the frame being built: a full-window fill above every
     /// layer, so the last buffer carries no content of the library.
     fn cover(ctx: &egui::Context) {
-        let layer = egui::LayerId::new(egui::Order::Debug, egui::Id::new("vault-cover"));
+        let layer = egui::LayerId::new(egui::Order::Debug, egui::Id::unique("vault-cover"));
         ctx.layer_painter(layer)
             .rect_filled(ctx.content_rect(), 0.0, BG);
     }
@@ -1285,7 +1282,7 @@ impl eframe::App for Root {
                 if self.gate.close_warning() {
                     let mut answer = None;
                     egui::Window::new(crate::i18n::tr("Conversion in progress"))
-                        .id(egui::Id::new("vault-close-warning"))
+                        .id(egui::Id::unique("vault-close-warning"))
                         .collapsible(false)
                         .resizable(false)
                         .default_width(420.0)
@@ -2217,7 +2214,7 @@ mod tests {
         use egui::text_edit::TextEditState;
         let ctx = egui::Context::default();
         let mut buf = String::from("a passphrase typed here");
-        let id = egui::Id::new("pw");
+        let id = egui::Id::unique("pw");
         let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
             egui::TextEdit::singleline(&mut buf)
                 .id(id)

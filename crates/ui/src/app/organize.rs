@@ -1556,7 +1556,7 @@ impl JizzApp {
         let mut chosen: Option<usize> = None;
         let mut close = esc;
         egui::Window::new(tr("Add to…"))
-            .id(egui::Id::new("org.picker"))
+            .id(egui::Id::unique("org.picker"))
             .collapsible(false)
             .resizable(false)
             .anchor(Align2::CENTER_TOP, vec2(0.0, 96.0))
@@ -2107,7 +2107,7 @@ impl JizzApp {
         };
         let painter = ctx.layer_painter(egui::LayerId::new(
             egui::Order::Tooltip,
-            egui::Id::new("org-drag-ghost"),
+            egui::Id::unique("org-drag-ghost"),
         ));
         let text = trf("{} selected", &[&p.0.len().to_string()]);
         let galley = painter.layout_no_wrap(text, FontId::new(11.0, FontFamily::Monospace), TEXT);
@@ -2165,7 +2165,11 @@ fn section_plus(ui: &mut Ui, num: &str, name: &str) -> bool {
     // The plus is drawn with strokes: no font glyph needed.
     let c = egui::pos2(ui.max_rect().right() - 18.0, inner.response.rect.center().y);
     let hit = Rect::from_center_size(c, vec2(22.0, 22.0));
-    let r = ui.interact(hit, ui.id().with(("org-plus", num)), egui::Sense::click());
+    let r = ui.interact(
+        hit,
+        ui.scope_id().with(("org-plus", num)),
+        egui::Sense::click(),
+    );
     let col = if r.hovered() { TEXT } else { MUTED };
     let st = egui::Stroke::new(1.2, col);
     ui.painter()
