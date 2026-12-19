@@ -597,9 +597,9 @@ impl ScreenshotRequest {
 
 /// Save a screenshot's image as a PNG (`--screenshot`).
 pub(crate) fn write_screenshot(img: &egui::ColorImage, path: &std::path::Path) {
-    let [w, h] = img.size;
+    let [w, h] = img.resolution();
     let mut raw = Vec::with_capacity(w * h * 4);
-    for p in &img.pixels {
+    for p in img.pixels() {
         raw.extend_from_slice(&[p.r(), p.g(), p.b(), 255]);
     }
     match image::RgbaImage::from_raw(w as u32, h as u32, raw).map(|i| i.save(path)) {
@@ -1584,7 +1584,8 @@ impl JizzApp {
                     {
                         match result {
                             Ok(img) => {
-                                iv.size = [img.size[0] as u32, img.size[1] as u32];
+                                let [w, h] = img.resolution();
+                                iv.size = [w as u32, h as u32];
                                 let opts = egui::TextureOptions {
                                     magnification: egui::TextureFilter::Nearest,
                                     minification: egui::TextureFilter::Linear,

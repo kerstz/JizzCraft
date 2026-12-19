@@ -160,7 +160,7 @@ pub fn apply(ctx: &egui::Context) {
         v.window_fill = RAISED;
         v.extreme_bg_color = SUNKEN;
         v.faint_bg_color = RAISED;
-        v.code_bg_color = RAISED;
+        v.code.bg_color = RAISED;
         v.hyperlink_color = ACCENT_INK;
         v.window_stroke = Stroke::new(1.0, LINE_STRONG);
         v.window_shadow = egui::Shadow::NONE;
