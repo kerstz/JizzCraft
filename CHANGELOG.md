@@ -39,7 +39,7 @@ anything may change between minor versions.
 ### Changed
 - French: "Triage" reads "Triage" instead of "Tri", which also meant "Sort"
   right next to it.
-- Dependencies: `egui`, `eframe` and `egui-wgpu` are on 0.37 (0.36 before),
+- Dependencies: `egui`, `eframe` and `egui-wgpu` are on 0.38 (0.36 before),
   moved together. `--screenshot` now goes through the new screenshot
   callback.
 
