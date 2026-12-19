@@ -28,6 +28,11 @@ ignore = [
   { id = "RUSTSEC-2026-0370", reason = "zvariant unmaintained notice via accesskit_unix; no vulnerability, no replacement yet" },
   { id = "RUSTSEC-2026-0371", reason = "zbus_names unmaintained notice via accesskit_unix; no vulnerability, no replacement yet" },
   { id = "RUSTSEC-2026-0372", reason = "zvariant_derive unmaintained notice via accesskit_unix; no vulnerability, no replacement yet" },
+  # chrono 0.4.45 via librqbit-dht 9.0.1 (network feature only; absent from the
+  # default graph). Unmaintained notice for the whole crate, so no patched
+  # release exists. librqbit is held at 9.0.1 (see crates/fetch/Cargo.toml);
+  # revisit on every librqbit bump.
+  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained notice via librqbit-dht (network feature only); no vulnerability, no fixed release" },
 ]
 
 [licenses]
