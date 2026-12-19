@@ -54,9 +54,10 @@ decoders themselves should be reported upstream.
   whose `Drop` panics, and the only ring buffer `librqbit-utp` 0.7.0 creates
   holds `u8` (no `Drop` at all), so it is not reachable; the exception is to
   be re-examined by 2027-05-11 or when `librqbit-utp` moves to `ringbuf`
-  0.5.2 or later. Also three unmaintained notices (`zbus_names`, `zvariant`,
-  `zvariant_derive`, Linux accessibility, no known vulnerability). CI fails on
-  any other advisory, unsound and unmaintained notices included.
+  0.5.2 or later. Also four unmaintained notices: `zbus_names`, `zvariant`,
+  `zvariant_derive` (Linux accessibility) and `chrono` (through `librqbit-dht`,
+  so only in the opt-in `network` build); none is a known vulnerability. CI
+  fails on any other advisory, unsound and unmaintained notices included.
   The embedded SQLite is 3.54.1 (RUSTSEC-2026-0459 fixed).
 - The OpenSSL that SQLCipher is built against by default is the vendored
   3.6.3 (`openssl-src` 300.6.1, the last of that line `openssl-sys` accepts).

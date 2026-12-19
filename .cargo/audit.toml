@@ -6,4 +6,5 @@ ignore = [
   "RUSTSEC-2026-0370", # zvariant unmaintained notice
   "RUSTSEC-2026-0371", # zbus_names unmaintained notice
   "RUSTSEC-2026-0372", # zvariant_derive unmaintained notice
+  "RUSTSEC-2026-0543", # chrono unmaintained notice via librqbit-dht (network build only)
 ]
