@@ -294,7 +294,7 @@ impl PlayerView {
         };
         // The picture itself is a control: click = play/pause, double click =
         // fullscreen. Interacted before the bar so the bar's widgets win.
-        let surface = ui.interact(video_area, ui.id().with("surface"), Sense::click());
+        let surface = ui.interact(video_area, ui.scope_id().with("surface"), Sense::click());
         if surface.double_clicked() {
             self.actions
                 .push(("player.fullscreen".into(), serde_json::json!({})));
@@ -580,7 +580,7 @@ impl PlayerView {
         );
         // Generous hit area around the thin 3 px track.
         let hit = track.expand2(vec2(0.0, 10.0));
-        let resp = ui.interact(hit, ui.id().with("timeline"), Sense::click_and_drag());
+        let resp = ui.interact(hit, ui.scope_id().with("timeline"), Sense::click_and_drag());
 
         let frac_at = |x: f32| ((x - track.left()) / track.width()).clamp(0.0, 1.0);
         if let (Some(d), Some(p)) = (dur, resp.interact_pointer_pos()) {
@@ -948,7 +948,11 @@ impl PlayerView {
             pos2(rect.right() - margin - 120.0, rect.bottom() - 36.0),
             pos2(rect.right() - margin, rect.bottom() - 6.0),
         );
-        let vr = ui.interact(vol_rect, ui.id().with("volume"), Sense::click_and_drag());
+        let vr = ui.interact(
+            vol_rect,
+            ui.scope_id().with("volume"),
+            Sense::click_and_drag(),
+        );
         if (vr.clicked() || vr.dragged())
             && let Some(p) = vr.interact_pointer_pos()
         {
@@ -1055,7 +1059,7 @@ impl PlayerView {
         }
         let painter = ui.ctx().layer_painter(egui::LayerId::new(
             egui::Order::Foreground,
-            egui::Id::new("scrub-preview"),
+            egui::Id::unique("scrub-preview"),
         ));
         let tex = self.preview_tex.get(&bucket).or_else(|| {
             // Nearest cached bucket while the exact one is decoding. Close enough

@@ -142,7 +142,7 @@ impl JizzApp {
         let mut cmds: Vec<(&'static str, Value)> = Vec::new();
         egui::Window::new(tr("SETTINGS"))
             .open(&mut open)
-            .id(egui::Id::new("settings-window"))
+            .id(egui::Id::unique("settings-window"))
             .default_width(520.0)
             .collapsible(false)
             .show(ctx, |ui| {

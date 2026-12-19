@@ -393,7 +393,8 @@ pub struct JizzApp {
     viewer_icon: TextureHandle,
     last_title: String,
     frame_no: u64,
-    screenshot_sent: bool,
+    /// `--screenshot`: the pending request, once sent.
+    screenshot: Option<ScreenshotRequest>,
     idle_frames: u32,
 }
 
@@ -569,7 +570,32 @@ impl crate::root::Lockable for JizzApp {
     }
 }
 
-/// Save a screenshot event's image as a PNG (`--screenshot`).
+/// A `--screenshot` request. egui answers a screenshot request through a
+/// callback; it hands the image to the frame loop over a channel.
+pub(crate) struct ScreenshotRequest {
+    rx: Receiver<Arc<egui::ColorImage>>,
+}
+
+impl ScreenshotRequest {
+    /// Ask for a screenshot of the next frame.
+    pub(crate) fn send(ctx: &egui::Context) -> Self {
+        let (tx, rx) = channel();
+        let repaint = ctx.clone();
+        ctx.request_screenshot(move |image| {
+            // The receiver only goes away with the window: nobody left to tell.
+            let _ = tx.send(image);
+            repaint.request_repaint();
+        });
+        Self { rx }
+    }
+
+    /// The image, once it has arrived.
+    pub(crate) fn take(&self) -> Option<Arc<egui::ColorImage>> {
+        self.rx.try_recv().ok()
+    }
+}
+
+/// Save a screenshot's image as a PNG (`--screenshot`).
 pub(crate) fn write_screenshot(img: &egui::ColorImage, path: &std::path::Path) {
     let [w, h] = img.size;
     let mut raw = Vec::with_capacity(w * h * 4);
@@ -809,7 +835,7 @@ impl JizzApp {
             viewer_icon: load_icon(ctx, "viewer", VIEWER_PNG),
             last_title: String::new(),
             frame_no: 0,
-            screenshot_sent: false,
+            screenshot: None,
             idle_frames: 0,
             opts,
         };
@@ -928,7 +954,7 @@ impl JizzApp {
         );
         let lh = self.cfg.left_hand;
         let mut clicked = None;
-        egui::Area::new(egui::Id::new("triage-strip"))
+        egui::Area::new(egui::Id::unique("triage-strip"))
             .anchor(Align2::CENTER_TOP, vec2(0.0, 104.0))
             .order(egui::Order::Foreground)
             .show(ctx, |ui| {
@@ -1817,16 +1843,11 @@ impl JizzApp {
             return;
         };
         ctx.request_repaint();
-        let shot = ctx.input(|i| {
-            i.events.iter().find_map(|e| match e {
-                egui::Event::Screenshot { image, .. } => Some(image.clone()),
-                _ => None,
-            })
-        });
+        let shot = self.screenshot.as_ref().and_then(ScreenshotRequest::take);
         if let Some(img) = shot {
             write_screenshot(&img, &path);
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-        } else if !self.screenshot_sent
+        } else if self.screenshot.is_none()
             && self.frame_no > 12
             && self.busy == 0
             && !self.thumbs.is_busy()
@@ -1842,8 +1863,7 @@ impl JizzApp {
             if self.idle_frames < 6 {
                 return;
             }
-            self.screenshot_sent = true;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
+            self.screenshot = Some(ScreenshotRequest::send(ctx));
         }
     }
 
@@ -1973,7 +1993,7 @@ impl JizzApp {
                             [w, 28.0],
                             egui::TextEdit::singleline(&mut self.search)
                                 .hint_text(crate::i18n::tr("Search"))
-                                .id(egui::Id::new("search"))
+                                .id(egui::Id::unique("search"))
                                 .margin(egui::Margin::symmetric(8, 6)),
                         );
                         if std::mem::take(&mut self.focus_search) {
@@ -2574,7 +2594,7 @@ impl JizzApp {
                 });
             }
         });
-        self.grid_scroll = (out.state.offset.y, out.inner_rect.height());
+        self.grid_scroll = (out.state.clamped_offset().y, out.inner_rect.height());
         self.thumbs.set_wanted(wanted);
         self.grid_band(ui, band_start, &tile_rects);
         if let Some((id, patch)) = bulk {
@@ -2967,7 +2987,7 @@ impl JizzApp {
             return;
         }
         ctx.request_repaint_after(Duration::from_millis(500));
-        egui::Area::new(egui::Id::new("toasts"))
+        egui::Area::new(egui::Id::unique("toasts"))
             .anchor(Align2::RIGHT_BOTTOM, vec2(-S * 2.0, -S * 2.0))
             .order(egui::Order::Tooltip)
             .show(ctx, |ui| {
