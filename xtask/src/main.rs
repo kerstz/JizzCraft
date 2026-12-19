@@ -363,8 +363,15 @@ fn icons() -> Result<(), String> {
     ];
     for (svg, name) in jobs {
         let data = std::fs::read(svg).map_err(|e| format!("{svg}: {e}"))?;
-        let tree = usvg::Tree::from_data(&data, &usvg::Options::default())
-            .map_err(|e| format!("{svg}: {e}"))?;
+        // usvg 0.51 takes the external-resource resolvers as a third argument;
+        // the defaults (no extra fonts, default image handling) are what the
+        // two text-free icons need.
+        let tree = usvg::Tree::from_data(
+            &data,
+            &usvg::Options::default(),
+            &usvg::Resolvers::default(),
+        )
+        .map_err(|e| format!("{svg}: {e}"))?;
         for size in SIZES {
             let mut pixmap = tiny_skia::Pixmap::new(size, size).ok_or("pixmap")?;
             let scale = size as f32 / tree.size().width();
